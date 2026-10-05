@@ -7,12 +7,12 @@ import com.mobile.photo.recovery.io.BuildConfig
  * live inventory from a debug APK.
  */
 object AdMobConfig {
-    const val PROD_APP_ID = "ca-app-pub-9626123979964133~1862472468"
-    const val PROD_BANNER = "ca-app-pub-9626123979964133/2983982441"
-    const val PROD_REWARDED = "ca-app-pub-9626123979964133/3283365342"
-    const val PROD_APP_OPEN = "ca-app-pub-9626123979964133/2711419624"
-    const val PROD_INTERSTITIAL = "ca-app-pub-9626123979964133/3122483167"
-    const val PROD_NATIVE = "ca-app-pub-9626123979964133/6908583884"
+    const val PROD_APP_ID = "ca-app-pub-1505144036885869~5603181973"
+    const val PROD_BANNER = "ca-app-pub-1505144036885869/1101664339"
+    const val PROD_REWARDED = "ca-app-pub-1505144036885869/6162419321"
+    const val PROD_APP_OPEN = "ca-app-pub-1505144036885869/9973757545"
+    const val PROD_INTERSTITIAL = "ca-app-pub-1505144036885869/3164806614"
+    const val PROD_NATIVE = "ca-app-pub-1505144036885869/1472365275"
 
     private const val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
     private const val TEST_BANNER = "ca-app-pub-3940256099942544/6300978111"

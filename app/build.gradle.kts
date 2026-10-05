@@ -12,9 +12,9 @@ android {
         applicationId = "com.mobile.photo.recovery.io"
         minSdk = 21
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
-        manifestPlaceholders["admobAppId"] = "ca-app-pub-9626123979964133~1862472468"
+        versionCode = 2
+        versionName = "1.0.2"
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-1505144036885869~5603181973"
     }
 
     buildTypes {
