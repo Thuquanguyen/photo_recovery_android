@@ -10,10 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "com.mobile.photo.recovery.io"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 36
         versionCode = 2
-        versionName = "1.0.2"
+        versionName = "1.0.3"
         manifestPlaceholders["admobAppId"] = "ca-app-pub-1505144036885869~5603181973"
     }
 
