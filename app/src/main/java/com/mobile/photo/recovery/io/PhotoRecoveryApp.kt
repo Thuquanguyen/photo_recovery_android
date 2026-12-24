@@ -16,6 +16,7 @@ import com.mobile.photo.recovery.io.ads.InterstitialAdHelper
 import com.mobile.photo.recovery.io.ads.NativeAds
 import com.mobile.photo.recovery.io.ads.PhotoAds
 import com.mobile.photo.recovery.io.ads.RewardAdHelper
+import com.mobile.photo.recovery.io.firebase.FirebaseSetup
 import com.mobile.photo.recovery.io.util.LocaleHelper
 
 class PhotoRecoveryApp : Application(), ImageLoaderFactory {
@@ -28,6 +29,7 @@ class PhotoRecoveryApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         PhotoAds.bootstrap(this)
+        FirebaseSetup.start(this)
         appOpenAds = AppOpenAdManager(this)
         appOpenAds.register()
         if (AdMobConfig.useTestAds) {

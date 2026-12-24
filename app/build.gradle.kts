@@ -2,6 +2,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -67,6 +69,11 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.4")
 
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-config")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     // Adds VideoFrameDecoder so AsyncImage can render a real video-frame thumbnail for video
