@@ -28,6 +28,7 @@ import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.mobile.photo.recovery.io.R
 import com.mobile.photo.recovery.io.data.Prefs
+import com.mobile.photo.recovery.io.meta.MetaSetup
 
 object BannerAds {
     fun bind(
@@ -47,6 +48,7 @@ object BannerAds {
         val adView = AdView(context).apply {
             setAdSize(AdSize.BANNER)
             adUnitId = cfg.adUnitId
+            setOnPaidEventListener { MetaSetup.onAdPaid(it, "banner") }
             adListener = object : AdListener() {
                 override fun onAdClicked() {
                     AdFrequencyStore.recordBannerClick(AdsConfig.bannerMaxClicksPerDay)
@@ -241,6 +243,7 @@ object NativeAds {
         val appCtx = context.applicationContext
         AdLoader.Builder(appCtx, unitId)
             .forNativeAd { nativeAd ->
+                nativeAd.setOnPaidEventListener { MetaSetup.onAdPaid(it, "native") }
                 val previous = cached
                 cached = nativeAd
                 cachedUnitId = unitId

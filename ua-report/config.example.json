@@ -1,0 +1,7 @@
+{
+  "apiVersion": "v27.0",
+  "tokenFile": "meta.token",
+  "daysBack": 30,
+  "uaPattern": "^[^_]+_([^_]+)_",
+  "accounts": [{ "id": "act_000000000000000", "app": "Photo Recovery" }]
+}

@@ -20,6 +20,7 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.mobile.photo.recovery.io.data.Prefs
+import com.mobile.photo.recovery.io.meta.MetaSetup
 import java.util.Date
 
 /**
@@ -109,6 +110,7 @@ class AppOpenAdManager(private val application: Application) :
                 }
 
                 override fun onAdLoaded(ad: AppOpenAd) {
+                    ad.setOnPaidEventListener { MetaSetup.onAdPaid(it, "app_open") }
                     synchronized(lock) {
                         loadInFlight = false
                         if (showing) {

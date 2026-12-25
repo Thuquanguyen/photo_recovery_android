@@ -14,6 +14,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.mobile.photo.recovery.io.data.Prefs
+import com.mobile.photo.recovery.io.meta.MetaSetup
 
 /**
  * Full-screen interstitial — same inventory rule as [NativeAds]:
@@ -63,6 +64,7 @@ object InterstitialAdHelper {
                 }
 
                 override fun onAdLoaded(ad: InterstitialAd) {
+                    ad.setOnPaidEventListener { MetaSetup.onAdPaid(it, "interstitial") }
                     synchronized(lock) {
                         loadInFlight = false
                         if (showing != null && showing === ad) return

@@ -14,6 +14,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.mobile.photo.recovery.io.data.Prefs
+import com.mobile.photo.recovery.io.meta.MetaSetup
 
 /**
  * Rewarded — same inventory rule as [NativeAds]:
@@ -72,6 +73,7 @@ object RewardAdHelper {
                 }
 
                 override fun onAdLoaded(ad: RewardedAd) {
+                    ad.setOnPaidEventListener { MetaSetup.onAdPaid(it, "rewarded_video") }
                     synchronized(lock) {
                         loadInFlight = false
                         if (showing != null && showing === ad) {

@@ -14,9 +14,13 @@ android {
         applicationId = "com.mobile.photo.recovery.io"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.3"
+        versionCode = 4
+        versionName = "1.0.5"
         manifestPlaceholders["admobAppId"] = "ca-app-pub-1505144036885869~5603181973"
+        // From the Meta app dashboard; empty = Meta SDK stays off.
+        listOf("META_APP_ID" to "meta.appId", "META_CLIENT_TOKEN" to "meta.clientToken").forEach { (field, key) ->
+            buildConfigField("String", field, "\"${providers.gradleProperty(key).getOrElse("").trim()}\"")
+        }
     }
 
     buildTypes {
@@ -68,12 +72,14 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.8.4")
 
-    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.gms:play-services-ads:25.2.0")
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-config")
+
+    implementation("com.facebook.android:facebook-core:19.1.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     // Adds VideoFrameDecoder so AsyncImage can render a real video-frame thumbnail for video

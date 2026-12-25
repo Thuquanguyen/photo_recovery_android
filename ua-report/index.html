@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Realtime Report</title>
+<style>
+:root{--bg:#f1f3f4;--card:#fff;--ink:#202124;--mute:#5f6368;--line:#e3e6ea;--head:#e8f0fe;--acc:#1a73e8;--good:#137333;--bad:#c5221f}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--card:#222427;--ink:#e8eaed;--mute:#a4a9b0;--line:#383b40;--head:#2a3447;--acc:#8ab4f8;--good:#81c995;--bad:#f28b82}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,"Segoe UI",system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;font-weight:500;margin:0}#upd{color:var(--mute);font-size:13px}#upd.old{color:var(--bad)}
+.wrap{display:flex}nav{width:190px;flex:none;padding:16px 12px 16px 0}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:10px 20px;border-radius:0 20px 20px 0;cursor:pointer}
+nav button[aria-current=page]{background:var(--head);color:var(--acc);font-weight:500}
+main{flex:1;min-width:0;padding:16px 20px 40px 8px}
+#sample{background:#fef7e0;color:#5f4300;border-radius:6px;padding:10px 14px;margin-bottom:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+label{font-size:12px;color:var(--mute);display:block}select,input{width:100%;margin-top:3px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.t{background:var(--card);border-radius:8px;overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{background:var(--head);padding:0;white-space:nowrap}th button{all:unset;box-sizing:border-box;width:100%;padding:10px 14px;cursor:pointer;text-align:right;font-weight:600}
+th button:focus-visible,nav button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+td{padding:9px 14px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th.l button,td.l{text-align:left}td.l{min-width:220px;white-space:normal;overflow-wrap:anywhere}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}.good{color:var(--good)}.bad{color:var(--bad)}
+.note{color:var(--mute);font-size:13px;max-width:75ch}#empty{padding:28px;text-align:center;color:var(--mute)}
+@media(max-width:720px){.wrap{display:block}nav{display:flex;width:auto;padding:10px 12px 0}nav button{border-radius:20px;width:auto}main{padding:14px 12px 30px}}
+</style></head><body>
+<header><h1>Realtime Report</h1><span id="upd"></span></header>
+<div class="wrap"><nav><button data-v="campaign">FB Campaign</button><button data-v="country">CountryDaily</button></nav>
+<main><div id="sample" hidden>Số liệu mẫu để xem giao diện, không phải số thật.</div>
+<div class="f" id="f"></div><div class="t"><table><thead></thead><tbody></tbody><tfoot></tfoot></table><div id="empty" hidden></div></div>
+<p class="note">Rev là doanh thu quảng cáo Meta gán cho chiến dịch trong vòng 1 ngày sau khi bấm. ROAS D0 = Rev / Cost, xanh khi từ 100% trở lên. LTV D0 = Rev / Installs. Số của ngày hôm nay còn thay đổi.</p>
+</main></div>
+<script>
+const $=s=>document.querySelector(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+const F=[['status','Chế độ Campaign'],['campaignId','Campaign ID'],['account','Account'],['app','App'],['ua','UA'],['campaign','Campaign'],['country','Quốc gia']]
+let D={rows:[]},view='campaign',sort='roas',desc=true
+const day=n=>new Intl.DateTimeFormat('en-CA').format(new Date(Date.now()-n*864e5))
+const from=Object.assign(el('input'),{type:'date',value:day(6)}),to=Object.assign(el('input'),{type:'date',value:day(0)}),sel={}
+const add=(t,n)=>{const l=el('label',t);l.append(n);$('#f').append(l);n.onchange=draw}
+add('Từ ngày',from);add('Đến ngày',to);for(const[k,t]of F)add(t,sel[k]=el('select'))
+const num=(v,d=2)=>v==null?'–':v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d})
+const done=g=>({...g,roas:g.cost?g.rev/g.cost:null,cpi:g.installs?g.cost/g.installs:null,ltv:g.installs?g.rev/g.installs:null})
+const total=rs=>done(rs.reduce((a,r)=>(a.cost+=r.cost,a.rev+=r.rev,a.installs+=r.installs,a),{cost:0,rev:0,installs:0}))
+function draw(){
+ const money=D.currency==='VND'?0:2,small=D.currency==='VND'?0:3
+ const C=[...(view==='campaign'?[['name','Campaign Name']]:[['date','Ngày'],['name','Quốc gia']]),
+  ['cost','Cost',v=>num(v,money)],['rev','Rev',v=>num(v,money)],['roas','ROAS D0',v=>v==null?'–':num(v*100)+'%'],['installs','Installs',v=>num(v,0)],['cpi','CPI',v=>num(v,small)],['ltv','LTV D0',v=>num(v,small)]]
+ if(!C.some(c=>c[0]===sort))sort='roas'
+ const rows=D.rows.filter(r=>r.date>=from.value&&r.date<=to.value&&F.every(([k])=>!sel[k].value||r[k]===sel[k].value))
+ const m=new Map();for(const r of rows){const k=view==='campaign'?r.campaignId:r.date+'|'+r.country;(m.get(k)||m.set(k,[]).get(k)).push(r)}
+ const out=[...m.values()].map(rs=>({...total(rs),name:view==='campaign'?rs[0].campaign:rs[0].country,date:rs[0].date}))
+ out.sort((a,b)=>{const x=a[sort],y=b[sort];if(x==null||y==null)return(x==null)-(y==null);return(typeof x==='string'?x.localeCompare(y):x-y)*(desc?-1:1)})
+ const line=(g,t)=>{const tr=el('tr');C.forEach(([k,,f],i)=>tr.append(el('td',f?f(g[k]):t?(i?'':t):g[k],f?(k==='roas'&&g[k]!=null?(g[k]>=1?'good':'bad'):''):'l')));return tr}
+ const h=el('tr');for(const[k,t,f]of C){const th=el('th',null,f?'':'l');th.ariaSort=sort===k?(desc?'descending':'ascending'):'none';const b=el('button',t+(sort===k?(desc?' ▾':' ▴'):''));b.onclick=()=>{desc=sort===k?!desc:!!f;sort=k;draw()};th.append(b);h.append(th)}
+ $('thead').replaceChildren(h);$('tbody').replaceChildren(...out.map(g=>line(g)));$('tfoot').replaceChildren(...(out.length?[line(total(rows),'Tổng')]:[]))
+ $('#empty').hidden=!!out.length;$('#empty').textContent=D.error||'Không có số liệu trong khoảng đã chọn.'
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()})
+async function load(){
+ const file=new URLSearchParams(location.search).has('sample')?'sample.json':'data.json'
+ try{const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw 0;D=await r.json()}
+ catch{if(!D.rows.length)D={rows:[],error:'Chưa có số liệu: chưa nối tài khoản quảng cáo Meta.'}}
+ for(const[k]of F){const s=sel[k],v=s.value,o=[...new Set(D.rows.map(r=>r[k]))].sort();s.replaceChildren(new Option('Tất cả',''),...o.map(x=>new Option(x,x)));s.value=o.includes(v)?v:''}
+ $('#sample').hidden=!D.sample
+ if(D.updated){const age=Date.now()-new Date(D.updated);$('#upd').textContent=`Cập nhật ${new Date(D.updated).toLocaleString('vi-VN')} · ${D.currency}`+(age>72e5&&!D.sample?' · số liệu đã cũ':'');$('#upd').className=age>72e5&&!D.sample?'old':''}
+ draw()}
+load();setInterval(load,3e5)
+</script></body></html>
