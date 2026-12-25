@@ -1,6 +1,6 @@
 package com.mobile.photo.recovery.io.firebase
 
-import android.content.Context
+import android.app.Application
 import android.util.Log
 import com.appadskit.AdsKit
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -8,6 +8,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.mobile.photo.recovery.io.BuildConfig
+import com.mobile.photo.recovery.io.meta.MetaSetup
 import org.json.JSONObject
 
 /**
@@ -16,6 +17,8 @@ import org.json.JSONObject
  * assets/ads_config_android.json and overrides it.
  *
  * The bundled JSON stays in force when the key is empty, malformed or incomplete.
+ *
+ * The `meta_*` keys are handed to [MetaSetup].
  */
 object FirebaseSetup {
     const val ADS_CONFIG_KEY = "ads_config_android"
@@ -28,14 +31,14 @@ object FirebaseSetup {
     // would switch those ads on. Such a JSON is rejected as a whole.
     private val REQUIRED_SECTIONS = listOf("Open", "Inter", "Rewarded", "Native", "Banner")
 
-    fun start(context: Context) {
+    fun start(app: Application) {
         val collect = !BuildConfig.DEBUG
-        FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(collect)
+        FirebaseAnalytics.getInstance(app).setAnalyticsCollectionEnabled(collect)
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(collect)
-        loadAdsConfig()
+        loadRemoteConfig(app)
     }
 
-    private fun loadAdsConfig() {
+    private fun loadRemoteConfig(app: Application) {
         val remoteConfig = FirebaseRemoteConfig.getInstance()
         remoteConfig.setConfigSettingsAsync(
             FirebaseRemoteConfigSettings.Builder()
@@ -47,18 +50,19 @@ object FirebaseSetup {
         )
         // Last activated values first (works offline), then whatever the server has now.
         remoteConfig.ensureInitialized().addOnCompleteListener {
-            applyAdsConfig(remoteConfig, "cached")
+            applyConfig(app, remoteConfig, "cached")
             remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    applyAdsConfig(remoteConfig, "fetched")
+                    applyConfig(app, remoteConfig, "fetched")
                 } else {
-                    Log.w(TAG, "Remote Config fetch failed, keeping current ads config", task.exception)
+                    Log.w(TAG, "Remote Config fetch failed, keeping current config", task.exception)
                 }
             }
         }
     }
 
-    private fun applyAdsConfig(remoteConfig: FirebaseRemoteConfig, source: String) {
+    private fun applyConfig(app: Application, remoteConfig: FirebaseRemoteConfig, source: String) {
+        MetaSetup.onRemoteConfig(app, remoteConfig)
         applyAdsJson(remoteConfig.getString(ADS_CONFIG_KEY).trim(), source)
     }
 

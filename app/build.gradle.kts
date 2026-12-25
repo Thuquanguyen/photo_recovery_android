@@ -17,7 +17,7 @@ android {
         versionCode = 4
         versionName = "1.0.5"
         manifestPlaceholders["admobAppId"] = "ca-app-pub-1505144036885869~5603181973"
-        // From the Meta app dashboard; empty = Meta SDK stays off.
+        // From the Meta app dashboard; empty = MetaSetup waits for Remote Config.
         listOf("META_APP_ID" to "meta.appId", "META_CLIENT_TOKEN" to "meta.clientToken").forEach { (field, key) ->
             buildConfigField("String", field, "\"${providers.gradleProperty(key).getOrElse("").trim()}\"")
         }
